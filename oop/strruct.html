@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Структуры</title>
+    <link rel="stylesheet" href="../css/theory.css">
+    
+    <!-- Подключение стилей Highlight.js (темная тема) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>C++ — Структуры</h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+
+        <section class="card" id="structs">
+            <h2>1. Структура (struct)</h2>
+            <p>Исторически структуры пришли из языка C как способ группировки данных. В C++ структуры могут содержать не только поля, но и методы, конструкторы и деструкторы. Главная особенность <code>struct</code> — <strong>все члены по умолчанию открыты (<code>public</code>)</strong>.</p>
+            
+            <pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+// Объявление структуры
+struct Point {
+    // По умолчанию модификатор доступа — public
+    double x;
+    double y;
+
+    // Метод внутри структуры
+    void print() {
+        cout &lt;&lt; "Точка (" &lt;&lt; x &lt;&lt; "; " &lt;&lt; y &lt;&lt; ")" &lt;&lt; endl;
+    }
+};
+
+int main() {
+    Point p1 = {3.5, 7.2}; // Агрегатная инициализация
+    p1.x = 5.0;            // Прямой доступ к полю разрешен
+    p1.print();            // Выведет: Точка (5; 7.2)
+
+    return 0;
+}</code></pre>
+        </section>
+
+    </main>
+
+    <!-- Подключение скрипта Highlight.js и инициализация -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>

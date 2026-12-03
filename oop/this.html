@@ -82,6 +82,92 @@ int main() {
 }</code></pre>
         </section>
 
+        <section class="card" id="with-vs-without-this">
+            <h2>3. Обращение с <code>this</code> и без него — в чём разница?</h2>
+            <p>Внутри методов класса к полям можно обращаться как с <code>this</code>, так и без него. В большинстве случаев результат будет одинаковым. Разница заключается в том, что <code>this</code> явно указывает на текущий объект класса.</p>
+
+            <h3>Обращение без <code>this</code></h3>
+            <pre><code class="language-cpp">#include &lt;string&gt;
+
+class Person {
+public:
+    std::string name;
+
+    void setName(std::string newName) {
+        name = newName;
+    }
+};</code></pre>
+            <p>Здесь <code>name</code> — это поле текущего объекта класса. Компилятор автоматически понимает, что имеется в виду поле текущего объекта.</p>
+
+            <h3>Обращение через <code>this</code></h3>
+            <pre><code class="language-cpp">#include &lt;string&gt;
+
+class Person {
+public:
+    std::string name;
+
+    void setName(std::string newName) {
+        this-&gt;name = newName;
+    }
+};</code></pre>
+            <p>Здесь <code>this</code> — указатель на текущий объект, а запись <code>this-&gt;name</code> означает явное обращение к полю <code>name</code> текущего объекта.</p>
+        </section>
+
+        <section class="card" id="when-this-is-needed">
+            <h2>4. Когда <code>this</code> действительно необходим?</h2>
+            <p>Рассмотрим ситуацию, когда параметр метода имеет такое же имя, как и поле класса (конфликт имён):</p>
+
+            <pre><code class="language-cpp">#include &lt;string&gt;
+
+class Person {
+public:
+    std::string name;
+
+    void setName(std::string name) {
+        this-&gt;name = name;
+    }
+};</code></pre>
+
+            <ul>
+                <li><code>name</code> — параметр метода;</li>
+                <li><code>this-&gt;name</code> — поле текущего объекта.</li>
+            </ul>
+
+            <div class="teacher">
+                <strong>Обратите внимание:</strong> Если в такой ситуации написать просто <code>name = name;</code>, то параметр будет присвоен самому себе, а поле класса останется без изменений.
+            </div>
+        </section>
+
+        <section class="card" id="summary-table">
+            <h2>5. Главное, что нужно запомнить</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Запись</th>
+                        <th>Значение</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>name</code></td>
+                        <td>Поле текущего объекта, если нет локальной переменной или параметра с таким именем</td>
+                    </tr>
+                    <tr>
+                        <td><code>this-&gt;name</code></td>
+                        <td>Явное обращение к полю текущего объекта</td>
+                    </tr>
+                    <tr>
+                        <td><code>this</code></td>
+                        <td>Указатель на текущий объект</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="note" style="margin-top: 16px;">
+                <strong>Вывод:</strong> <code>this</code> не обязательно использовать при каждом обращении к полям класса. Обычно его применяют, когда нужно устранить неоднозначность имён или явно показать, что обращение идёт к текущему объекту.
+            </div>
+        </section>
+
     </main>
 
     <!-- Подключение скрипта Highlight.js и инициализация -->
