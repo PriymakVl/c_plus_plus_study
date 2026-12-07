@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Пространство имён (часть 1: описание и std)</title>
+    <link rel="stylesheet" href="../../css/theory.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>Пространство имён (namespace) в C++</h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+
+        <section class="card" id="intro">
+            <h2>Что такое пространство имён</h2>
+            <p><strong>Пространство имён</strong> (<code>namespace</code>) — это механизм, который позволяет объединять переменные, функции и классы под одним именем.</p>
+            <p><strong>Основная задача</strong> — избежать конфликтов имён, когда разные части программы используют одинаковые названия.</p>
+            <div class="note">
+                <strong>Практический смысл:</strong> пространства имён позволяют создавать собственные классы и функции с одинаковыми названиями, не опасаясь конфликтов между ними.
+            </div>
+        </section>
+
+        <section class="card" id="std-namespace">
+            <h2>Пространство имён <code>std</code></h2>
+            <p>В стандартной библиотеке C++ большинство элементов находится в пространстве имён <code>std</code>.</p>
+            
+            <pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::cout &lt;&lt; "Hello" &lt;&lt; std::endl;
+    std::string name = "Alex";
+    std::vector&lt;int&gt; numbers = {1, 2, 3};
+
+    return 0;
+}</code></pre>
+
+            <p>Запись <code>using namespace std;</code> позволяет обращаться к этим элементам без префикса <code>std::</code>:</p>
+
+            <pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+using namespace std;
+
+int main() {
+    cout &lt;&lt; "Hello" &lt;&lt; endl;
+    string name = "Alex";
+    vector&lt;int&gt; numbers = {1, 2, 3};
+
+    return 0;
+}</code></pre>
+        </section>
+
+        <section class="card" id="summary">
+            <h2>Главное запомнить</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Элемент</th>
+                        <th>Назначение</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>namespace</code></td>
+                        <td>Создаёт пространство имён</td>
+                    </tr>
+                    <tr>
+                        <td><code>::</code></td>
+                        <td>Обращается к элементу пространства имён</td>
+                    </tr>
+                    <tr>
+                        <td><code>using namespace</code></td>
+                        <td>Подключает имена пространства без указания префикса</td>
+                    </tr>
+                    <tr>
+                        <td><code>std</code></td>
+                        <td>Пространство имён стандартной библиотеки C++</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>

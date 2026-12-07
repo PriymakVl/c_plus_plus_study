@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Пространство имён (часть 3: вложенные)</title>
+    <link rel="stylesheet" href="../../css/theory.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>Вложенные пространства имён в C++</h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+
+        <section class="card" id="nested-namespaces">
+            <h2>Вложенные пространства имён</h2>
+            <p>Одно пространство имён можно размещать внутри другого.</p>
+            
+            <pre><code class="language-cpp">namespace MyApp {
+    namespace Users {
+        int age = 20;
+    }
+}
+
+int main() {
+    cout &lt;&lt; MyApp::Users::age;
+}</code></pre>
+        </section>
+
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>

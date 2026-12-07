@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Стандартная библиотека (STL)</title>
+    <link rel="stylesheet" href="../../css/theory.css">
+    
+    <!-- Подключение стилей Highlight.js (темная тема) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>C++ — Стандартная библиотека</h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+
+        <section class="card" id="overview">
+            <h2>Что такое стандартная библиотека C++</h2>
+            <p><strong>Стандартная библиотека C++ (C++ Standard Library)</strong> — это встроенный набор классов, функций, шаблонов и макросов, поставляемый вместе с любым компилятором C++. Все её сущности объявлены в пространстве имён <code>std</code>.</p>
+            <div class="note">
+                <strong>Примечание:</strong> Исторически значимую часть библиотеки, отвечающую за контейнеры, итераторы и алгоритмы, часто называют <strong>STL (Standard Template Library)</strong>, но современная стандартная библиотека гораздо шире.
+            </div>
+        </section>
+
+        <section class="card" id="sections">
+            <h2>Основные разделы библиотеки</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Раздел</th>
+                        <th>Ключевые заголовки</th>
+                        <th>Назначение и примеры</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Контейнеры</strong></td>
+                        <td><code>&lt;vector&gt;</code>, <code>&lt;map&gt;</code>, <code>&lt;unordered_map&gt;</code>, <code>&lt;set&gt;</code>, <code>&lt;array&gt;</code>, <code>&lt;deque&gt;</code></td>
+                        <td>Хранение и организация данных. Динамические массивы (<code>std::vector</code>), ассоциативные словари и хеш-таблицы (<code>std::map</code>, <code>std::unordered_map</code>).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Алгоритмы и диапазоны</strong></td>
+                        <td><code>&lt;algorithm&gt;</code>, <code>&lt;numeric&gt;</code>, <code>&lt;ranges&gt;</code></td>
+                        <td>Поиск, сортировка, фильтрация и преобразование данных (<code>std::sort</code>, <code>std::find</code>, конвейеры <code>std::views</code> из C++20).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Итераторы</strong></td>
+                        <td><code>&lt;iterator&gt;</code></td>
+                        <td>Универсальные указатели для обхода любых контейнеров, связывающие контейнеры с алгоритмами.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Строки и текст</strong></td>
+                        <td><code>&lt;string&gt;</code>, <code>&lt;string_view&gt;</code>, <code>&lt;format&gt;</code>, <code>&lt;regex&gt;</code></td>
+                        <td>Работа со строками (<code>std::string</code>), невладеющие ссылки на строки (<code>std::string_view</code>), современное форматирование (<code>std::format</code>, <code>std::print</code>).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Управление памятью</strong></td>
+                        <td><code>&lt;memory&gt;</code></td>
+                        <td>Умные указатели для автоматического управления ресурсами по принципу RAII (<code>std::unique_ptr</code>, <code>std::shared_ptr</code>), аллокаторы.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Ввод-вывод и ФС</strong></td>
+                        <td><code>&lt;iostream&gt;</code>, <code>&lt;fstream&gt;</code>, <code>&lt;filesystem&gt;</code>, <code>&lt;print&gt;</code></td>
+                        <td>Потоковый вывод в консоль и файлы (<code>std::cout</code>, <code>std::ifstream</code>), кроссплатформенная работа с путями и директориями (<code>std::filesystem</code>).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Многопоточность</strong></td>
+                        <td><code>&lt;thread&gt;</code>, <code>&lt;mutex&gt;</code>, <code>&lt;atomic&gt;</code>, <code>&lt;future&gt;</code></td>
+                        <td>Создание потоков, примитивы синхронизации (мьютексы, условные переменные), атомарные операции и асинхронные задачи.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Утилиты и типы</strong></td>
+                        <td><code>&lt;optional&gt;</code>, <code>&lt;variant&gt;</code>, <code>&lt;any&gt;</code>, <code>&lt;tuple&gt;</code>, <code>&lt;chrono&gt;</code></td>
+                        <td>Безопасное представление отсутствующих значений, типобезопасные объединения, точная работа со временем.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Математика</strong></td>
+                        <td><code>&lt;cmath&gt;</code>, <code>&lt;random&gt;</code>, <code>&lt;complex&gt;</code>, <code>&lt;numbers&gt;</code></td>
+                        <td>Математические функции, современные генераторы случайных чисел, константы (<code>π</code>, <code>e</code>).</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card" id="principle">
+            <h2>Принцип работы: Контейнеры + Итераторы + Алгоритмы</h2>
+            <p>Главное архитектурное преимущество библиотеки — разделение данных и логики их обработки. Один и тот же алгоритм работает с разными структурами данных через единый интерфейс итераторов (или диапазонов в C++20/23):</p>
+            
+            <pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;print&gt;
+#include &lt;ranges&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; numbers = {5, 2, 9, 1, 5, 6};
+
+    // Сортировка через ranges (C++20)
+    std::ranges::sort(numbers);
+
+    // Фильтрация четных чисел без создания промежуточного массива
+    auto even = numbers | std::views::filter([](int n) { return n % 2 == 0; });
+
+    for (int n : even) {
+        std::print("{} ", n); // Выведет: 2 6
+    }
+}</code></pre>
+        </section>
+
+    </main>
+
+    <!-- Подключение скрипта Highlight.js и инициализация -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>

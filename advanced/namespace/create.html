@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Пространство имён (часть 2: создание и использование)</title>
+    <link rel="stylesheet" href="../../css/theory.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>>C++ — Создание и использование namespace</h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+
+        <section class="card" id="create-namespace">
+            <h2>1. Создание пространства имён</h2>
+            <p>Для создания используется ключевое слово <code>namespace</code>.</p>
+            
+            <pre><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+namespace First {
+    int number = 10;
+
+    void show() {
+        cout &lt;&lt; number &lt;&lt; endl;
+    }
+}
+
+namespace Second {
+    int number = 20;
+
+    void show() {
+        cout &lt;&lt; number &lt;&lt; endl;
+    }
+}
+
+int main() {
+    First::show();
+    Second::show();
+
+    cout &lt;&lt; First::number &lt;&lt; endl;
+    cout &lt;&lt; Second::number &lt;&lt; endl;
+
+    return 0;
+}</code></pre>
+
+            <h3>Результат:</h3>
+            <pre><code class="language-plaintext">10
+20
+10
+20</code></pre>
+        </section>
+
+        <section class="card" id="scope-operator">
+            <h2>2. Оператор разрешения области видимости <code>::</code></h2>
+            <p>Оператор <code>::</code> позволяет обратиться к элементу пространства имён. Он указывает, из какого именно пространства имён нужно взять элемент.</p>
+            
+            <pre><code class="language-cpp">First::number
+First::show()
+Second::number
+Second::show()</code></pre>
+        </section>
+
+        <section class="card" id="using-namespace">
+            <h2>3. Использование <code>using namespace</code></h2>
+            <p>Чтобы не писать название пространства имён каждый раз, можно использовать директиву <code>using namespace</code>:</p>
+            
+            <pre><code class="language-cpp">using namespace First;
+
+int main() {
+    cout &lt;&lt; number;
+    show();
+}</code></pre>
+
+            <p>Теперь элементы пространства имён <code>First</code> доступны без указания его названия.</p>
+
+            <div class="teacher">
+                <strong>Внимание:</strong> Если подключить два пространства имён с одинаковыми именами элементов, возникнет конфликт.
+            </div>
+        </section>
+
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>
