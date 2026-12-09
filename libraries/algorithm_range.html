@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Алгоритмы и диапазоны</title>
+    <link rel="stylesheet" href="../css/theory.css">
+    
+    <!-- Подключение стилей Highlight.js (темная тема) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>C++ — Алгоритмы и диапазоны</h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+
+        <section class="card" id="overview">
+            <h2>Обзор заголовков и возможностей</h2>
+            <p>Алгоритмы стандартной библиотеки отделяют логику обработки данных от самих контейнеров. Вместо написания ручных циклов <code>for</code> используются готовые, оптимизированные шаблоны функций, работающие через итераторы или диапазоны (<strong>C++20</strong>).</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Заголовок</th>
+                        <th>Назначение</th>
+                        <th>Ключевые инструменты</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>&lt;algorithm&gt;</code></td>
+                        <td>Поиск, сортировка, модификация, подсчёт и проверка условий.</td>
+                        <td><code>std::sort</code>, <code>std::find</code>, <code>std::find_if</code>, <code>std::count_if</code>, <code>std::transform</code>, <code>std::copy_if</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>&lt;numeric&gt;</code></td>
+                        <td>Численные операции и агрегация последовательностей.</td>
+                        <td><code>std::accumulate</code>, <code>std::reduce</code>, <code>std::iota</code>, <code>std::gcd</code>, <code>std::lcm</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>&lt;ranges&gt;</code></td>
+                        <td>Диапазоны и ленивые конвейеры обработки данных (<strong>C++20</strong>).</td>
+                        <td><code>std::ranges::sort</code>, <code>std::views::filter</code>, <code>std::views::transform</code>, <code>std::views::take</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card" id="search-sort">
+            <h2>Поиск и сортировка (<code>&lt;algorithm&gt;</code>)</h2>
+            <p>Классические алгоритмы принимают пару итераторов (<code>begin()</code>, <code>end()</code>), задающих полуинтервал <code>[begin, end)</code>. В <strong>C++20</strong> появились версии в пространстве <code>std::ranges</code>, позволяющие передавать контейнер целиком.</p>
+            
+            <pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;print&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; nums = {42, 15, 8, 23, 4, 16};
+
+    // 1. Поиск конкретного значения (std::find)
+    auto it = std::find(nums.begin(), nums.end(), 23);
+    if (it != nums.end()) {
+        std::println("Найдено значение 23 на позиции: {}", std::distance(nums.begin(), it));
+    }
+
+    // 2. Поиск по условию с лямбда-выражением (std::find_if)
+    auto even_it = std::ranges::find_if(nums, [](int x) { return x % 2 == 0; });
+    if (even_it != nums.end()) {
+        std::println("Первое чётное число: {}", *even_it);
+    }
+
+    // 3. Сортировка по возрастанию
+    std::ranges::sort(nums);
+
+    // 4. Сортировка по убыванию с компаратором
+    std::ranges::sort(nums, std::greater&lt;&gt;{});
+
+    std::print("Отсортировано по убыванию: ");
+    for (int n : nums) {
+        std::print("{} ", n); // 42 23 16 15 8 4
+    }
+}</code></pre>
+            <div class="note">
+                <strong>Примечание:</strong> Если элемент не найден, <code>std::find</code> и <code>std::find_if</code> возвращают итератор <code>end()</code>. Всегда проверяйте результат перед разыменованием.
+            </div>
+        </section>
+
+        <section class="card" id="numeric">
+            <h2>Численные алгоритмы и преобразования (<code>&lt;numeric&gt;</code>)</h2>
+            <p>Заголовок <code>&lt;numeric&gt;</code> предоставляет функции для заполнения последовательностей и свёртки всех элементов в одно итоговое значение.</p>
+
+            <pre><code class="language-cpp">#include &lt;numeric&gt;
+#include &lt;print&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; data(5);
+
+    // Заполнение возрастающей последовательностью: 10, 11, 12, 13, 14
+    std::iota(data.begin(), data.end(), 10);
+
+    // Сумма всех элементов (третий аргумент — начальное значение и тип результата)
+    int sum = std::accumulate(data.begin(), data.end(), 0);
+
+    // Произведение всех элементов с помощью пользовательской операции
+    int product = std::accumulate(data.begin(), data.end(), 1, [](int acc, int x) {
+        return acc * x;
+    });
+
+    std::println("Сумма: {}", sum);          // 60
+    std::println("Произведение: {}", product); // 240240
+}</code></pre>
+        </section>
+
+        <section class="card" id="ranges-views">
+            <h2>Конвейеры и представления <code>std::views</code> (C++20)</h2>
+            <p>Представления (<strong>views</strong>) из заголовка <code>&lt;ranges&gt;</code> объединяются с помощью оператора <code>|</code> (pipe) в читаемые конвейеры. Они работают <strong>лениво</strong>: вычисления происходят только в момент чтения элементов, без выделения памяти под промежуточные векторы.</p>
+
+            <pre><code class="language-cpp">#include &lt;print&gt;
+#include &lt;ranges&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; numbers = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+
+    // Конвейер:
+    // 1. Оставляем только нечётные числа
+    // 2. Возводим каждое в квадрат
+    // 3. Берём первые 3 результата
+    auto pipeline = numbers
+        | std::views::filter([](int n) { return n % 2 != 0; })
+        | std::views::transform([](int n) { return n * n; })
+        | std::views::take(3);
+
+    std::print("Результат конвейера: ");
+    for (int val : pipeline) {
+        std::print("{} ", val); // Выведет: 1 9 25
+    }
+    std::println("");
+
+    // Конвертация ленивого представления обратно в std::vector (C++23)
+    auto result_vec = pipeline | std::ranges::to&lt;std::vector&gt;();
+    std::println("Размер нового вектора: {}", result_vec.size()); // 3
+}</code></pre>
+            <div class="teacher">
+                <strong>Совет:</strong> Конвейеры <code>std::views</code> не владеют данными — они лишь ссылаются на исходный контейнер. Не возвращайте <code>view</code> из функции, если исходный вектор был создан локально и уничтожится при выходе из неё.
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Подключение скрипта Highlight.js и инициализация -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>

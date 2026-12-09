@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Численные алгоритмы (<numeric>)</title>
+    <link rel="stylesheet" href="../css/theory.css">
+    
+    <!-- Подключение стилей Highlight.js (темная тема) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>C++ — Численные алгоритмы (&lt;numeric&gt;)</h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="card" id="overview">
+            <h2>Обзор заголовка <code>&lt;numeric&gt;</code></h2>
+            <p>Заголовок <code>&lt;numeric&gt;</code> содержит обобщённые численные алгоритмы, позволяющие выполнять математические операции над последовательностями элементов без написания громоздких ручных циклов.</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Заголовок</th>
+                        <th>Назначение</th>
+                        <th>Ключевые инструменты</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>&lt;numeric&gt;</code></td>
+                        <td>Численные операции и агрегация последовательностей.</td>
+                        <td><code>std::accumulate</code>, <code>std::reduce</code>, <code>std::iota</code>, <code>std::gcd</code>, <code>std::lcm</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card" id="numeric">
+            <h2>Численные алгоритмы и преобразования (<code>&lt;numeric&gt;</code>)</h2>
+            <p>Заголовок <code>&lt;numeric&gt;</code> предоставляет функции для заполнения последовательностей и свёртки всех элементов в одно итоговое значение.</p>
+
+            <pre><code class="language-cpp">#include &lt;numeric&gt;
+#include &lt;print&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; data(5);
+
+    // Заполнение возрастающей последовательностью: 10, 11, 12, 13, 14
+    std::iota(data.begin(), data.end(), 10);
+
+    // Сумма всех элементов (третий аргумент — начальное значение и тип результата)
+    int sum = std::accumulate(data.begin(), data.end(), 0);
+
+    // Произведение всех элементов с помощью пользовательской операции
+    int product = std::accumulate(data.begin(), data.end(), 1, [](int acc, int x) {
+        return acc * x;
+    });
+
+    std::println("Сумма: {}", sum);          // 60
+    std::println("Произведение: {}", product); // 240240
+}</code></pre>
+        </section>
+    </main>
+
+    <!-- Подключение скрипта Highlight.js и инициализация -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>

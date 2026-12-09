@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Алгоритмы (&lt;algorithm&gt;)</title>
+    <link rel="stylesheet" href="../css/theory.css">
+    
+    <!-- Подключение стилей Highlight.js (темная тема) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>C++ — Алгоритмы (&lt;algorithm&gt;)</h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="card" id="overview">
+            <h2>Обзор заголовка <code>&lt;algorithm&gt;</code></h2>
+            <p>Алгоритмы стандартной библиотеки отделяют логику обработки данных от самих контейнеров. Вместо написания ручных циклов <code>for</code> используются готовые, оптимизированные шаблоны функций, работающие через итераторы или диапазоны (<strong>C++20</strong>).</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Заголовок</th>
+                        <th>Назначение</th>
+                        <th>Ключевые инструменты</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>&lt;algorithm&gt;</code></td>
+                        <td>Поиск, сортировка, модификация, подсчёт и проверка условий.</td>
+                        <td><code>std::sort</code>, <code>std::find</code>, <code>std::find_if</code>, <code>std::count_if</code>, <code>std::transform</code>, <code>std::copy_if</code>[cite: 2]</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card" id="how-iterators-work">
+            <h2>Как работают итераторы и диапазоны</h2>
+            <p>Алгоритмы ничего не знают о внутреннем устройстве контейнера (будь то непрерывный массив <code>std::vector</code> или двусвязный список <code>std::list</code>). Связующим звеном выступают <strong>итераторы</strong> — объекты, которые ведут себя как обобщённые указатели.</p>
+
+            <h3>Основные принципы работы итератора:</h3>
+            <ul>
+                <li><strong>Полуинтервал <code>[begin, end)</code>:</strong> Алгоритмы всегда принимают границы диапазона. Метод <code>begin()</code> указывает на <em>первый</em> элемент, а <code>end()</code> — на условную позицию <em>после последнего</em> элемента (граничный маркер).</li>
+                <li><strong>Перемещение (<code>++it</code>):</strong> Операция инкремента сдвигает итератор к следующему элементу, скрывая от алгоритма детали перехода (смещение адреса в векторе или переход по указателю узла в списке).</li>
+                <li><strong>Разыменование (<code>*it</code>):</strong> Позволяет прочитать или изменить значение элемента, на который в данный момент смотрит итератор.</li>
+                <li><strong>Сравнение (<code>it != end</code>):</strong> Пока итератор не сравнялся с <code>end()</code>, в диапазоне ещё есть элементы для обработки.</li>
+            </ul>
+
+            <div class="teacher">
+                <strong>Важно понимать:</strong> Итератор <code>end()</code> не указывает на реальные данные. Попытка выполнить разыменование <code>*nums.end()</code> приводит к <strong>неопределённому поведению (Undefined Behavior)</strong> и аварийному завершению программы.
+            </div>
+        </section>
+
+        <section class="card" id="find-value">
+            <h2>Поиск конкретного значения (<code>std::find</code>)</h2>
+            <p>Функция <code>std::find</code> последовательно просматривает элементы от начала до конца диапазона и возвращает итератор на <strong>первое</strong> найденное совпадение[cite: 2]. Если значение отсутствует, возвращается итератор конца диапазона (<code>end()</code>)[cite: 2].</p>
+
+            <pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;iterator&gt;
+#include &lt;print&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; nums = {42, 15, 8, 23, 4, 16};
+
+    // Ищем число 23 в диапазоне [nums.begin(), nums.end())
+    // it получает тип std::vector&lt;int&gt;::iterator
+    auto it = std::find(nums.begin(), nums.end(), 23);
+
+    // Обязательная проверка: не дошёл ли итератор до конца контейнера
+    if (it != nums.end()) {
+        // *it — получаем само значение, на которое указывает итератор
+        std::println("Найдено значение: {}", *it);
+
+        // std::distance считает, сколько шагов (++begin) нужно сделать до it
+        auto index = std::distance(nums.begin(), it);
+        std::println("Индекс элемента: {}", index);
+
+        // Через итератор можно изменить найденный элемент прямо в контейнере
+        *it = 230;
+    } else {
+        std::println("Значение не найдено.");
+    }
+}</code></pre>
+
+            <div class="note">
+                <strong>Как это работает внутри:</strong> <code>std::find</code> запускает цикл, сравнивая <code>*first == value</code>. Как только условие выполняется, алгоритм прерывает работу и возвращает копию текущего итератора <code>first</code>. Если цикл дошёл до <code>last</code>, возвращается <code>last</code> (то есть <code>nums.end()</code>).
+            </div>
+        </section>
+
+        <section class="card" id="search-if-sort">
+            <h2>Поиск по условию и сортировка (<code>C++20 ranges</code>)</h2>
+            <p>В <strong>C++20</strong> появились версии алгоритмов в пространстве имён <code>std::ranges</code>[cite: 2]. Они принимают контейнер целиком, избавляя от необходимости вручную писать пару <code>begin()</code> и <code>end()</code>, но по-прежнему возвращают классический итератор[cite: 2].</p>
+            
+            <pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;functional&gt;
+#include &lt;print&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; nums = {42, 15, 8, 23, 4, 16};
+
+    // 1. Поиск по условию с лямбда-выражением (std::ranges::find_if)
+    auto even_it = std::ranges::find_if(nums, [](int x) { return x % 2 == 0; });
+    if (even_it != nums.end()) {
+        std::println("Первое чётное число: {}", *even_it); // 42
+    }
+
+    // 2. Сортировка по возрастанию
+    std::ranges::sort(nums);
+
+    // 3. Сортировка по убыванию с компаратором
+    std::ranges::sort(nums, std::greater&lt;&gt;{});
+
+    std::print("Отсортировано по убыванию: ");
+    for (int n : nums) {
+        std::print("{} ", n); // 42 23 16 15 8 4
+    }
+}</code></pre>
+            <div class="note">
+                <strong>Примечание:</strong> Для <code>std::ranges::find_if</code> правило безопасности остаётся прежним — перед разыменованием <code>*even_it</code> нужно убедиться, что <code>even_it != nums.end()</code>[cite: 2].
+            </div>
+        </section>
+    </main>
+
+    <!-- Подключение скрипта Highlight.js и инициализация -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>

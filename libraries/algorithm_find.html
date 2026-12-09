@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Поиск значения (std::find)</title>
+    <link rel="stylesheet" href="../css/theory.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>C++ — Поиск значения (<code>std::find</code>)</h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="card" id="overview">
+            <h2>Как работает <code>std::find</code></h2>
+            <p>Функция <code>std::find</code> входит в стандартную библиотеку алгоритмов — для её использования необходимо подключить заголовочный файл <code>&lt;algorithm&gt;</code> (<code>#include &lt;algorithm&gt;</code>).</p>
+            <p>Она проверяет элементы контейнера по очереди слева направо и возвращает итератор (указатель) на <strong>первое</strong> найденное совпадение.</p>
+            <p>Если искомого числа в контейнере нет, функция доходит до упора и возвращает <strong>граничный маркер</strong> <code>end()</code>.</p>
+
+            <h3>Схема в памяти</h3>
+
+            <div class="scheme-image" style="margin: 24px 0; text-align: center;">
+                <img src="algorithm_find.webp" alt="Расположение std::vector в памяти и работа итераторов" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.15); display: block; margin: 0 auto;">
+            </div>
+
+            <ul>
+                <li><strong>Если ищем <code>20</code>:</strong> алгоритм проверяет <code>10</code> (не подходит), шагает дальше, видит <code>20</code> (совпало!) и возвращает итератор на ячейку <code>[1]</code>.</li>
+                <li><strong>Если ищем <code>99</code>:</strong> алгоритм проверяет <code>10</code>, <code>20</code>, <code>30</code>, делает шаг вперёд и упирается в <code>end()</code>. Поиск останавливается и возвращает <code>end()</code>.</li>
+            </ul>
+        </section>
+
+        <section class="card" id="example">
+            <h2>Пример использования <code>std::find</code></h2>
+            <p>После вызова <code>std::find</code> обязательно проверяем, не вернулся ли маркер конца <code>nums.end()</code>. Только если итератор не равен <code>end()</code>, значение можно безопасно читать или менять.</p>
+
+            <pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;iterator&gt;
+#include &lt;print&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; nums = {42, 15, 8, 23, 4, 16};
+
+    // Ищем число 23 во всём векторе [begin, end)
+    auto it = std::find(nums.begin(), nums.end(), 23);
+
+    // Проверяем: не упёрся ли поиск в граничный маркер end()?
+    if (it != nums.end()) {
+        // *it — получаем само число по найденному указателю
+        std::println("Найдено значение: {}", *it);
+
+        // std::distance считает, сколько шагов от begin() до it (индекс)
+        auto index = std::distance(nums.begin(), it);
+        std::println("Позиция (индекс): {}", index); // 3
+
+        // Через итератор можно сразу изменить число в векторе
+        *it = 230;
+    } else {
+        std::println("Значение не найдено.");
+    }
+}</code></pre>
+
+            <h3>Разыменование и перезапись (<code>*it = 230;</code>)</h3>
+            <p>Звёздочка <code>*</code> перед итератором называется <strong>оператором разыменования</strong>. Она говорит компилятору: «обратись не к самому указателю, а к значению, которое лежит по этому адресу». Присваивание <code>= 230</code> меняет это значение прямо внутри вектора.</p>
+            <p>После выполнения этой строки вектор <code>nums</code> будет выглядеть так: <code>{42, 15, 8, 230, 4, 16}</code>.</p>
+
+            <div class="note">
+                <strong>Зачем такой подход:</strong> Указатель <code>end()</code> удобен тем, что работает даже для пустого вектора <code>{}</code> — в нём <code>begin()</code> сразу равен <code>end()</code>, поэтому поиск мгновенно завершается без ошибок. Кроме того, границы можно сузить: например, <code>std::find(nums.begin(), nums.begin() + 3, 8)</code> будет искать число <code>8</code> только среди первых трёх элементов.
+            </div>
+        </section>
+
+        <section class="card" id="modern-cpp">
+            <h2>3. В современном C++ (C++20 / C++23) эту «корявость» уже сгладили</h2>
+            <p>Разработчики стандарта сами признали, что постоянно писать <code>nums.begin()</code>, <code>nums.end()</code> громоздко и легко ошибиться (например, случайно передать <code>begin()</code> от одного вектора, а <code>end()</code> от другого).</p>
+            <p>Поэтому начиная с C++20 появилась библиотека <code>std::ranges</code>, где передавать пару итераторов больше не нужно — достаточно передать сам контейнер:</p>
+
+            <pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;print&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; nums = {42, 15, 8, 23, 4, 16};
+
+    // Больше никаких .begin() и .end()
+    auto it = std::ranges::find(nums, 23);
+
+    if (it != nums.end()) {
+        *it = 230;
+        std::println("Найдено и изменено: {}", *it);
+    }
+}</code></pre>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>

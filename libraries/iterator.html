@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Итераторы (&lt;iterator&gt;)</title>
+    <link rel="stylesheet" href="../css/theory.css">
+    
+    <!-- Подключение стилей Highlight.js (темная тема) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>C++ — Итераторы (<code>&lt;iterator&gt;</code>)</h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+
+        <section class="card" id="overview">
+            <h2>Что такое итераторы в C++</h2>
+            <p><strong>Итераторы (Iterators)</strong> — это объекты, ведущие себя подобно обобщённым указателям, которые позволяют последовательно обходить элементы любого контейнера (от простого массива до сложного красно-чёрного дерева) без раскрытия его внутреннего устройства.</p>
+            <p>Итераторы выступают связующим звеном в архитектуре STL: алгоритмы не знают, с каким именно контейнером они работают — они взаимодействуют исключительно с парой итераторов, задающих полуоткрытый диапазон <code>[begin, end)</code>.</p>
+            <div class="note">
+                <strong>Примечание:</strong> Заголовочный файл <code>&lt;iterator&gt;</code> предоставляет определения категорий итераторов, адаптеры (например, <code>std::back_inserter</code>, <code>std::reverse_iterator</code>), потоковые итераторы и вспомогательные функции (<code>std::advance</code>, <code>std::distance</code>, <code>std::next</code>). Сами контейнеры определяют свои типы итераторов внутри своих заголовков.
+            </div>
+        </section>
+
+        <section class="card" id="categories">
+            <h2>Категории итераторов</h2>
+            <p>В зависимости от поддерживаемых операций итераторы делятся на иерархию категорий (каждая следующая категория включает возможности предыдущей):</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Категория</th>
+                        <th>Доступные операции</th>
+                        <th>Примеры контейнеров и источников</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Input (Ввода)</strong></td>
+                        <td>Однопроходное чтение (<code>*it</code>, <code>-&gt;</code>) и движение вперёд (<code>++it</code>).</td>
+                        <td><code>std::istream_iterator</code> (чтение из потока ввода).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Output (Вывода)</strong></td>
+                        <td>Однопроходная запись (<code>*it = val</code>) и движение вперёд (<code>++it</code>).</td>
+                        <td><code>std::ostream_iterator</code>, <code>std::back_insert_iterator</code>.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Forward (Однонаправленный)</strong></td>
+                        <td>Многопроходное чтение/запись, движение только вперёд (<code>++it</code>).</td>
+                        <td><code>std::forward_list</code>, <code>std::unordered_map</code>, <code>std::unordered_set</code>.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Bidirectional (Двунаправленный)</strong></td>
+                        <td>Все возможности Forward + движение назад (<code>--it</code>).</td>
+                        <td><code>std::list</code>, <code>std::map</code>, <code>std::set</code>.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Random Access (Произвольного доступа)</strong></td>
+                        <td>Прыжки за $O(1)$ (<code>it + n</code>, <code>it - n</code>, <code>it[n]</code>), сравнение (<code>&lt;</code>, <code>&gt;</code>).</td>
+                        <td><code>std::deque</code>.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Contiguous (Непрерывный, C++20)</strong></td>
+                        <td>Random Access + гарантия расположения элементов подряд в памяти.</td>
+                        <td><code>std::vector</code>, <code>std::array</code>, <code>std::string</code>, <code>std::span</code>, обычные указатели.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card" id="methods">
+            <h2>Получение итераторов и основные функции</h2>
+            <ul>
+                <li><code>c.begin()</code> / <code>c.end()</code> — возвращают итератор на первый элемент и итератор «за последним» элементом (past-the-end).</li>
+                <li><code>c.cbegin()</code> / <code>c.cend()</code> — константные итераторы (не позволяют изменять элементы контейнера).</li>
+                <li><code>c.rbegin()</code> / <code>c.rend()</code> — обратные итераторы для обхода контейнера с конца в начало (инкремент <code>++rit</code> сдвигает позицию влево).</li>
+                <li><code>std::advance(it, n)</code> — сдвигает итератор на <code>n</code> позиций (за $O(1)$ для Random Access и за $O(n)$ для остальных).</li>
+                <li><code>std::distance(first, last)</code> — вычисляет количество шагов между двумя итераторами.</li>
+                <li><code>std::next(it, n)</code> / <code>std::prev(it, n)</code> — возвращают новый итератор, сдвинутый на <code>n</code> позиций без изменения исходного.</li>
+            </ul>
+            <div class="teacher">
+                <strong>Важно помнить об инвалидации:</strong> Итератор — это не индекс. При изменении структуры контейнера (например, при реаллокации <code>std::vector</code> во время <code>push_back</code> или при удалении элемента из <code>std::map</code>) существующие итераторы могут стать недействительными (инвалидироваться). Обращение к такому итератору вызывает неопределённое поведение (UB).
+            </div>
+        </section>
+
+        <section class="card" id="examples">
+            <h2>Примеры использования и адаптеры итераторов</h2>
+            <p>Заголовок <code>&lt;iterator&gt;</code> предоставляет удобные адаптеры, позволяющие алгоритмам вставлять данные в контейнеры или работать с потоками ввода-вывода как с обычными коллекциями:</p>
+            
+            <pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;iterator&gt;
+#include &lt;list&gt;
+#include &lt;print&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::list&lt;int&gt; lst = {10, 20, 30, 40, 50};
+    std::vector&lt;int&gt; vec;
+
+    // 1. Обход двунаправленного контейнера с использованием std::next и std::prev
+    auto it = std::next(lst.begin(), 2); // Указывает на 30
+    std::print("Третий элемент: {}\n", *it);
+
+    // 2. Адаптер std::back_inserter превращает присваивание в вызов push_back()
+    // Копируем элементы в обратном порядке с помощью rbegin() и rend()
+    std::copy(lst.rbegin(), lst.rend(), std::back_inserter(vec));
+
+    // 3. Потоковый итератор для вывода элементов через запятую
+    std::print("Вектор после обратного копирования: ");
+    std::copy(vec.begin(), vec.end(), std::ostream_iterator&lt;int&gt;(std::cout, " "));
+}</code></pre>
+        </section>
+
+    </main>
+
+    <!-- Подключение скрипта Highlight.js и инициализация -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Диапазоны и представления (<ranges>)</title>
+    <link rel="stylesheet" href="../css/theory.css">
+    
+    <!-- Подключение стилей Highlight.js (темная тема) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>C++ — Диапазоны (&lt;ranges&gt;)</h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="card" id="overview">
+            <h2>Обзор заголовка <code>&lt;ranges&gt;</code></h2>
+            <p>Библиотека диапазонов (<strong>C++20</strong>) позволяет работать с контейнерами напрямую без пары итераторов, а также строить декларативные ленивые конвейеры обработки данных.</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Заголовок</th>
+                        <th>Назначение</th>
+                        <th>Ключевые инструменты</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>&lt;ranges&gt;</code></td>
+                        <td>Диапазоны и ленивые конвейеры обработки данных (<strong>C++20</strong>).</td>
+                        <td><code>std::ranges::sort</code>, <code>std::views::filter</code>, <code>std::views::transform</code>, <code>std::views::take</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card" id="ranges-views">
+            <h2>Конвейеры и представления <code>std::views</code> (C++20)</h2>
+            <p>Представления (<strong>views</strong>) из заголовка <code>&lt;ranges&gt;</code> объединяются с помощью оператора <code>|</code> (pipe) в читаемые конвейеры. Они работают <strong>лениво</strong>: вычисления происходят только в момент чтения элементов, без выделения памяти под промежуточные векторы.</p>
+
+            <pre><code class="language-cpp">#include &lt;print&gt;
+#include &lt;ranges&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; numbers = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+
+    // Конвейер:
+    // 1. Оставляем только нечётные числа
+    // 2. Возводим каждое в квадрат
+    // 3. Берём первые 3 результата
+    auto pipeline = numbers
+        | std::views::filter([](int n) { return n % 2 != 0; })
+        | std::views::transform([](int n) { return n * n; })
+        | std::views::take(3);
+
+    std::print("Результат конвейера: ");
+    for (int val : pipeline) {
+        std::print("{} ", val); // Выведет: 1 9 25
+    }
+    std::println("");
+
+    // Конвертация ленивого представления обратно в std::vector (C++23)
+    auto result_vec = pipeline | std::ranges::to&lt;std::vector&gt;();
+    std::println("Размер нового вектора: {}", result_vec.size()); // 3
+}</code></pre>
+            <div class="teacher">
+                <strong>Совет:</strong> Конвейеры <code>std::views</code> не владеют данными — они лишь ссылаются на исходный контейнер. Не возвращайте <code>view</code> из функции, если исходный вектор был создан локально и уничтожится при выходе из неё.
+            </div>
+        </section>
+    </main>
+
+    <!-- Подключение скрипта Highlight.js и инициализация -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>
