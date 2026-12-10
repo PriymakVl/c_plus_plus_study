@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Директива #include</title>
+    <link rel="stylesheet" href="../css/theory.css">
+    
+    <!-- Подключение стилей Highlight.js (темная тема) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>C++ — Директива <code>#include</code></h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="card" id="overview">
+            <h2>Обзор директивы <code>#include</code></h2>
+            <p>Директива препроцессора <code>#include</code> вставляет содержимое указанного заголовочного файла (header file) прямо в текущий исходный файл ещё до начала компиляции. Это позволяет использовать готовые функции, классы и константы стандартной библиотеки или других модулей проекта.</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Синтаксис</th>
+                        <th>Область поиска</th>
+                        <th>Когда применяется</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>#include &lt;имя_файла&gt;</code></td>
+                        <td>Системные каталоги компилятора и стандартной библиотеки.</td>
+                        <td>Для подключения стандартных заголовков C++ (<code>&lt;iostream&gt;</code>, <code>&lt;vector&gt;</code>) и сторонних библиотек.</td>
+                    </tr>
+                    <tr>
+                        <td><code>#include "имя_файла"</code></td>
+                        <td>Сначала папка с текущим файлом, затем системные каталоги.</td>
+                        <td>Для подключения собственных заголовочных файлов проекта (<code>"utils.h"</code>, <code>"player.hpp"</code>).</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card" id="how-preprocessor-works">
+            <h2>Как работает препроцессор</h2>
+            <p>Перед тем как компилятор переведёт код в машинные инструкции, программу обрабатывает <strong>препроцессор</strong>. Все строки, начинающиеся с символа <code>#</code>, являются командами именно для него, поэтому в конце <code>#include</code> <strong>не ставится</strong> точка с запятой (<code>;</code>).</p>
+
+            <h3>Этапы обработки <code>#include</code>:</h3>
+            <ul>
+                <li><strong>Поиск файла:</strong> Препроцессор находит указанный заголовок по правилам угловых скобок (<code>&lt;&gt;</code>) или двойных кавычек (<code>""</code>).</li>
+                <li><strong>Текстовая подстановка:</strong> Содержимое найденного файла целиком копируется на место директивы <code>#include</code>.</li>
+                <li><strong>Рекурсивная обработка:</strong> Если внутри подключённого заголовка есть свои директивы <code>#include</code>, препроцессор раскрывает и их.</li>
+                <li><strong>Защита от повторного включения:</strong> Чтобы один и тот же файл не скопировался дважды и не вызвал ошибку переопределения, в заголовках используют <code>#pragma once</code> или стражи включения (Include Guards).</li>
+            </ul>
+
+            <div class="teacher">
+                <strong>Важно понимать:</strong> <code>#include</code> — это буквальная вставка текста, а не импорт модулей в стиле Python или JavaScript. Подключение лишних тяжёлых заголовков увеличивает объём кода для компилятора и замедляет сборку проекта.
+            </div>
+        </section>
+
+        <section class="card" id="standard-and-local">
+            <h2>Подключение стандартных и собственных заголовков</h2>
+            <p>В современных проектах на C++ стандартные заголовки пишутся без расширения <code>.h</code>, а собственные файлы проекта обычно имеют расширение <code>.h</code> или <code>.hpp</code>.</p>
+
+            <pre><code class="language-cpp">// Стандартные заголовки библиотеки C++ (угловые скобки)
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+// Собственный заголовочный файл из папки проекта (кавычки)
+#include "math_helpers.hpp"
+
+int main() {
+    std::vector&lt;std::string&gt; langs = {"C++", "Python", "Rust"};
+    
+    // Используем std::cout из &lt;iostream&gt;
+    std::cout &lt;&lt; "Первый язык: " &lt;&lt; langs[0] &lt;&lt; '\n';
+    
+    return 0;
+}</code></pre>
+
+            <div class="note">
+                <strong>Хорошая практика:</strong> Подключайте в файле только те заголовки, которые реально используются в его коде, и располагайте их в логическом порядке (сначала свои заголовки, затем сторонние библиотеки и стандартную библиотеку C++).
+            </div>
+        </section>
+
+        <section class="card" id="include-guards">
+            <h2>Защита от двойного включения (<code>#pragma once</code>)</h2>
+            <p>Если заголовочный файл <code>config.hpp</code> подключён сразу в двух местах, компилятор увидит объявления одних и тех же структур дважды и выдаст ошибку компиляции. Чтобы этого избежать, в самом начале любого собственного <code>.h</code> / <code>.hpp</code> файла добавляют защиту.</p>
+            
+            <pre><code class="language-cpp">// Файл: config.hpp
+#pragma once
+
+struct AppConfig {
+    int max_users = 100;
+    double version = 1.0;
+};
+
+// Альтернативный классический способ (Include Guards):
+// #ifndef CONFIG_HPP
+// #define CONFIG_HPP
+// ... код заголовка ...
+// #endif</code></pre>
+
+            <div class="note">
+                <strong>Примечание:</strong> Директива <code>#pragma once</code> поддерживается всеми современными компиляторами (GCC, Clang, MSVC), короче классических макросов <code>#ifndef</code> и исключает ошибки из-за случайного совпадения имён макросов.
+            </div>
+        </section>
+    </main>
+
+    <!-- Подключение скрипта Highlight.js и инициализация -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>
