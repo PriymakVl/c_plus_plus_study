@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Генерация случайных чисел</title>
+    <link rel="stylesheet" href="../css/theory.css">
+    
+    <!-- Подключение стилей Highlight.js (темная тема) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>C++ — Генерация случайных чисел</h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+
+        <section class="card" id="overview">
+            <h2>Как работают случайные числа в C++</h2>
+            <p>Компьютер не умеет придумывать по-настоящему случайные числа — он использует алгоритмы, которые вычисляют <strong>псевдослучайную последовательность</strong> на основе начального числа (<strong>seed</strong> / зерна).</p>
+            <ul>
+                <li><strong>Классический способ (C-стиль)</strong> — функции <code>rand()</code> и <code>srand()</code> из библиотеки <code>&lt;cstdlib&gt;</code>. Подходит для простых учебных задач.</li>
+                <li><strong>Современный способ (C++11 и новее)</strong> — библиотека <code>&lt;random&gt;</code>. Обеспечивает высокую точность и равномерное распределение чисел.</li>
+                <li><strong>Начальное значение (seed)</strong> — обычно задаётся через текущее время с помощью функции <code>time(0)</code> из <code>&lt;ctime&gt;</code>, чтобы при каждом запуске программы числа были разными.</li>
+            </ul>
+        </section>
+
+        <section class="card" id="classic-rand">
+            <h2>1. Классический способ: rand() и srand()</h2>
+            <p>Функция <code>rand()</code> возвращает целое число от <code>0</code> до <code>RAND_MAX</code> (обычно 32767). Чтобы задать нужный диапазон, используется остаток от деления (<code>%</code>).</p>
+            
+            <pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;cstdlib&gt; // для rand() и srand()
+#include &lt;ctime&gt;   // для time()
+using namespace std;
+
+int main() {
+    // Инициализируем генератор текущим временем (вызывается 1 раз в начале программы)
+    srand(time(0));
+
+    // Случайное число от 0 до 99
+    int randomNum = rand() % 100;
+    cout &lt;&lt; "От 0 до 99: " &lt;&lt; randomNum &lt;&lt; endl;
+
+    // Случайное число в диапазоне [min; max], например от 10 до 20
+    int min = 10, max = 20;
+    int rangeNum = min + rand() % (max - min + 1);
+    cout &lt;&lt; "От 10 до 20: " &lt;&lt; rangeNum &lt;&lt; endl;
+
+    return 0;
+}</code></pre>
+
+            <div class="note">
+                <strong>Важно:</strong> Функцию <code>srand(time(0))</code> нужно вызывать <strong>один раз</strong> в самом начале функции <code>main()</code>. Если поместить её внутрь цикла, генератор будет сбрасываться каждую миллисекунду и выдавать одинаковые числа.
+            </div>
+        </section>
+
+        <section class="card" id="modern-random">
+            <h2>2. Современный способ: библиотека &lt;random&gt;</h2>
+            <p>Для серьёзных проектов, игр и симуляций используется библиотека <code>&lt;random&gt;</code>. Она разделяет сам генератор (например, «Вихрь Мерсенна» <code>mt19937</code>) и распределение (целые или дробные числа).</p>
+            
+            <pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;random&gt; // современная библиотека генерации
+using namespace std;
+
+int main() {
+    // Получаем случайное зерно от операционной системы
+    random_device rd;
+    
+    // Инициализируем генератор (Вихрь Мерсенна)
+    mt19937 gen(rd());
+
+    // Задаем равномерное распределение для целых чисел от 1 до 6 (кубик)
+    uniform_int_distribution&lt;int&gt; distInt(1, 6);
+    cout &lt;&lt; "Бросок кубика: " &lt;&lt; distInt(gen) &lt;&lt; endl;
+
+    // Задаем равномерное распределение для дробных чисел от 0.0 до 1.0
+    uniform_real_distribution&lt;double&gt; distDouble(0.0, 1.0);
+    cout &lt;&lt; "Дробное число: " &lt;&lt; distDouble(gen) &lt;&lt; endl;
+
+    return 0;
+}</code></pre>
+        </section>
+
+        <section class="card" id="comparison">
+            <h2>Сравнение подходов</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Критерий</th>
+                        <th><code>rand()</code> / <code>srand()</code></th>
+                        <th>Библиотека <code>&lt;random&gt;</code></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Сложность записи</strong></td>
+                        <td>Простая и короткая</td>
+                        <td>Требует больше строк кода</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Качество случайности</strong></td>
+                        <td>Низкое (младшие биты предсказуемы)</td>
+                        <td>Высокое (криптографически стойкие алгоритмы)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Дробные числа</strong></td>
+                        <td>Неудобно получать</td>
+                        <td>Встроенный класс <code>uniform_real_distribution</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Когда использовать</strong></td>
+                        <td>Лабораторные работы, простые примеры</td>
+                        <td>Игры, реальные приложения, математика</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+
+    <!-- Подключение скрипта Highlight.js и инициализация -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>
+```[cite: 1, 2]
