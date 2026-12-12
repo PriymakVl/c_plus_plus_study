@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Настройка локали (setlocale и locale)</title>
+    <link rel="stylesheet" href="../css/theory.css">
+    
+    <!-- Подключение стилей Highlight.js (темная тема) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>C++ — Настройка локали (кириллица в консоли)</h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+
+        <section class="card" id="what-is-locale">
+            <h2>Что такое локаль (locale)</h2>
+            <p><strong>Локаль</strong> (<code>locale</code>) — это набор региональных и языковых параметров программы. По умолчанию в C++ используется стандартная локаль <code>"C"</code>, которая поддерживает только базовые латинские символы (ASCII), из-за чего кириллица в консоли отображается некорректно (в виде «кракозябр»).</p>
+            <ul>
+                <li><strong>Кодировка текста</strong> — определяет, как программа интерпретирует и выводит национальные алфавиты (например, русский или украинский).</li>
+                <li><strong>Формат чисел и дат</strong> — задает разделитель дробной части (точка <code>3.14</code> или запятая <code>3,14</code>), формат даты, времени и валюты.</li>
+                <li><strong>Сортировка строк</strong> — определяет алфавитный порядок символов при сравнении текста.</li>
+            </ul>
+        </section>
+
+        <section class="card" id="setlocale">
+            <h2>1. Использование функции setlocale()</h2>
+            <p>Самый простой и распространенный способ включить поддержку русского языка — вызвать функцию <code>setlocale()</code> из заголовочного файла <code>&lt;clocale&gt;</code> в самом начале функции <code>main()</code>.</p>
+            
+            <pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;clocale&gt; // Обязательно подключаем для setlocale
+using namespace std;
+
+int main() {
+    // Установка локали, заданной в операционной системе по умолчанию
+    setlocale(LC_ALL, "");
+
+    cout &lt;&lt; "Привет, мир! Кириллица работает корректно." &lt;&lt; endl;
+    cout &lt;&lt; "Дробное число: " &lt;&lt; 3.14 &lt;&lt; endl;
+
+    return 0;
+}</code></pre>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Параметр вызова</th>
+                        <th>Значение</th>
+                        <th>Описание</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>LC_ALL</code></td>
+                        <td>Категория</td>
+                        <td>Применяет настройки ко всем аспектам (вывод текста, числа, время, сортировка).</td>
+                    </tr>
+                    <tr>
+                        <td><code>""</code> (пустая строка)</td>
+                        <td>Язык ОС</td>
+                        <td>Автоматически берет региональные настройки вашей операционной системы.</td>
+                    </tr>
+                    <tr>
+                        <td><code>"Russian"</code> / <code>"ru_RU.UTF-8"</code></td>
+                        <td>Явный язык</td>
+                        <td>Принудительно задает русский язык (зависит от компилятора и ОС).</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="note" style="margin-top: 16px;">
+                <strong>Важно:</strong> При установке локали с помощью <code>setlocale(LC_ALL, "")</code> разделителем дробной части при выводе и вводе чисел может стать запятая (<code>3,14</code>) вместо точки (<code>3.14</code>). Если нужно менять только кодировку без изменения формата чисел, используйте категорию <code>LC_CTYPE</code>.
+            </div>
+        </section>
+
+        <section class="card" id="std-locale">
+            <h2>2. Объектный подход: std::locale</h2>
+            <p>В современном C++ для управления региональными настройками также используется класс <code>std::locale</code> из заголовочного файла <code>&lt;locale&gt;</code>. Он позволяет настраивать локаль как глобально для всей программы, так и точечно для отдельных потоков ввода-вывода.</p>
+            
+            <pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;locale&gt; // Заголовочный файл для std::locale
+using namespace std;
+
+int main() {
+    // 1. Глобальная установка системной локали для всей программы
+    locale::global(locale(""));
+
+    // 2. Применение локали конкретно к потоку вывода cout
+    cout.imbue(locale(""));
+
+    cout &lt;&lt; "Локаль настроена через std::locale!" &lt;&lt; endl;
+
+    return 0;
+}</code></pre>
+        </section>
+
+        <section class="card" id="windows-console">
+            <h2>3. Ввод кириллицы с клавиатуры в Windows</h2>
+            <p>В операционной системе Windows функции <code>setlocale()</code> достаточно для <strong>вывода</strong> русского текста через <code>cout</code>, но при <strong>вводе</strong> текста с клавиатуры через <code>cin</code> символы могут считываться неправильно из-за разных кодировок консоли (CP866) и программы (CP1251).</p>
+            
+            <pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;windows.h&gt; // Только для Windows
+using namespace std;
+
+int main() {
+    // Устанавливаем кодировку Windows-1251 для ввода и вывода в консоли
+    SetConsoleCP(1251);
+    SetConsoleOutputCP(1251);
+
+    string name;
+    cout &lt;&lt; "Введите ваше имя: ";
+    cin &gt;&gt; name;
+    cout &lt;&lt; "Здравствуйте, " &lt;&lt; name &lt;&lt; "!" &lt;&lt; endl;
+
+    return 0;
+}</code></pre>
+
+            <div class="teacher">
+                <strong>Совет преподавателя:</strong> Обратите внимание на кодировку самого файла с исходным кодом (<code>.cpp</code>) в вашей среде разработки (Visual Studio, Code::Blocks, CLion). Для корректной работы в Windows файл должен быть сохранен в кодировке <strong>Windows-1251</strong> или <strong>UTF-8 со спецификацией (BOM)</strong>.
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Подключение скрипта Highlight.js и инициализация -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>
+```[cite: 1, 2]
