@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Наследование классов</title>
+    <link rel="stylesheet" href="../css/theory.css">
+    
+    <!-- Подключение стилей Highlight.js (темная тема) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>C++ — Наследование классов</h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+
+        <section class="card" id="inheritance-basics">
+            <h2>Что такое наследование</h2>
+            <p><strong>Наследование</strong> — это механизм ООП, позволяющий создавать новый класс на основе уже существующего. Новый класс автоматически получает поля и методы исходного класса, а также может добавлять свои собственные или изменять унаследованные.</p>
+            <ul>
+                <li><strong>Базовый класс (родительский / суперкласс)</strong> — исходный класс, свойства и методы которого передаются по наследству.</li>
+                <li><strong>Производный класс (дочерний / подкласс)</strong> — новый класс, который наследует функциональность базового класса и расширяет её.</li>
+                <li><strong>Модификатор <code>protected</code></strong> — уровень доступа, при котором поля и методы закрыты для внешнего кода (как <code>private</code>), но доступны внутри дочерних классов.</li>
+            </ul>
+        </section>
+
+        <section class="card" id="syntax">
+            <h2>1. Синтаксис наследования и базовый пример</h2>
+            <p>Чтобы унаследовать один класс от другого, после имени производного класса ставится двоеточие <code>:</code>, модификатор доступа (чаще всего <code>public</code>) и имя базового класса.</p>
+            
+            <pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+// Базовый (родительский) класс
+class Person {
+protected:
+    string name; // Доступно в Person и во всех классах-наследниках
+    int age;
+
+public:
+    void setBasicInfo(string personName, int personAge) {
+        name = personName;
+        age = personAge;
+    }
+
+    void showBasicInfo() {
+        cout &lt;&lt; "Имя: " &lt;&lt; name &lt;&lt; ", Возраст: " &lt;&lt; age &lt;&lt; endl;
+    }
+};
+
+// Производный (дочерний) класс наследует от Person
+class Student : public Person {
+private:
+    double gpa; // Собственное поле только для Student
+
+public:
+    void setGpa(double value) {
+        gpa = value;
+    }
+
+    void showStudentInfo() {
+        // Используем унаследованные поля name и age
+        cout &lt;&lt; "Студент: " &lt;&lt; name &lt;&lt; ", Возраст: " &lt;&lt; age &lt;&lt; ", Средний балл: " &lt;&lt; gpa &lt;&lt; endl;
+    }
+};</code></pre>
+
+            <div class="note">
+                <strong>Важно:</strong> Приватные члены (<code>private</code>) базового класса тоже наследуются, но дочерний класс не имеет к ним прямого доступа. Для работы с ними используйте <code>protected</code> или публичные методы родителя.
+            </div>
+        </section>
+
+        <section class="card" id="constructors">
+            <h2>2. Конструкторы при наследовании</h2>
+            <p>При создании объекта дочернего класса сначала всегда вызывается конструктор <strong>базового класса</strong>, а затем — конструктор <strong>производного</strong>. Передать параметры в конструктор родителя можно через список инициализации.</p>
+            
+            <pre><code class="language-cpp">class Person {
+protected:
+    string name;
+    int age;
+
+public:
+    // Конструктор базового класса
+    Person(string personName, int personAge) : name(personName), age(personAge) {}
+};
+
+class Student : public Person {
+private:
+    double gpa;
+
+public:
+    // Передаём name и age в конструктор родительского класса Person
+    Student(string personName, int personAge, double studentGpa)
+        : Person(personName, personAge), gpa(studentGpa) {}
+
+    void print() {
+        cout &lt;&lt; name &lt;&lt; " (" &lt;&lt; age &lt;&lt; " лет) — средний балл: " &lt;&lt; gpa &lt;&lt; endl;
+    }
+};
+
+int main() {
+    Student s1("Мария", 19, 4.9);
+    s1.print(); // Выведет: Мария (19 лет) — средний балл: 4.9
+
+    return 0;
+}</code></pre>
+        </section>
+
+        <section class="card" id="access-modes">
+            <h2>3. Режимы наследования</h2>
+            <p>Модификатор перед именем базового класса определяет, как изменятся права доступа к унаследованным членам внутри дочернего класса:</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Режим наследования</th>
+                        <th><code>public</code> в базовом</th>
+                        <th><code>protected</code> в базовом</th>
+                        <th><code>private</code> в базовом</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>public</code> (основной)</td>
+                        <td>Остаётся <code>public</code></td>
+                        <td>Остаётся <code>protected</code></td>
+                        <td>Недоступен напрямую</td>
+                    </tr>
+                    <tr>
+                        <td><code>protected</code></td>
+                        <td>Становится <code>protected</code></td>
+                        <td>Остаётся <code>protected</code></td>
+                        <td>Недоступен напрямую</td>
+                    </tr>
+                    <tr>
+                        <td><code>private</code></td>
+                        <td>Становится <code>private</code></td>
+                        <td>Становится <code>private</code></td>
+                        <td>Недоступен напрямую</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+
+    <!-- Подключение скрипта Highlight.js и инициализация -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>
