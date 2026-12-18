@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Функция main()</title>
+    <link rel="stylesheet" href="../css/theory.css">
+    
+    <!-- Подключение стилей Highlight.js (темная тема) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>C++ — Функция main()</h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+
+        <section class="card" id="what-is-main">
+            <h2>Зачем нужна функция main()</h2>
+            <p><strong>Функция <code>main()</code></strong> — это главная функция программы на C++ и её <strong>точка входа</strong>. Когда вы запускаете скомпилированную программу, операционная система ищет именно <code>main()</code> и начинает выполнять инструкции с её первой строки.</p>
+            <ul>
+                <li><strong>Старт программы</strong> — без функции <code>main()</code> исполняемый файл не запустится, а компилятор выдаст ошибку компоновки.</li>
+                <li><strong>Единственность</strong> — в одной программе может быть только одна функция <code>main()</code>, чтобы система точно знала, с чего начинать.</li>
+                <li><strong>Завершение и код возврата</strong> — строка <code>return 0;</code> сообщает операционной системе, что программа завершилась успешно (без ошибок).</li>
+            </ul>
+        </section>
+
+        <section class="card" id="why-inside-main">
+            <h2>Почему код нужно писать внутри main()</h2>
+            <p>В C++ вне функций (в глобальной области) разрешено только объявлять переменные, константы, классы и другие функции. Выполнять активные действия напрямую за пределами фигурных скобок <code>{ ... }</code> нельзя.</p>
+            
+            <pre><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+// Вне main() можно объявить функцию или переменную
+void sayHello() {
+    cout &lt;&lt; "Привет из функции!" &lt;&lt; endl;
+}
+
+// Ошибка! Вызывать функции и выполнять команды вне main() нельзя:
+// cout &lt;&lt; "Так писать нельзя"; 
+
+int main() {
+    // Весь сценарий работы программы пишется здесь
+    cout &lt;&lt; "Программа запущена!" &lt;&lt; endl;
+    sayHello(); // Вызов объявленной выше функции
+
+    return 0; // Успешное завершение программы
+}</code></pre>
+
+            <div class="note">
+                <strong>Важно:</strong> Другие функции (например, <code>sayHello()</code>) не сработают сами по себе. Чтобы они выполнились, их нужно вызвать из <code>main()</code> или из другой функции, которая уже вызвана в <code>main()</code>.
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Подключение скрипта Highlight.js и инициализация -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>
