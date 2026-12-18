@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Полиморфизм</title>
+    <link rel="stylesheet" href="../../css/theory.css">
+    
+    <!-- Подключение стилей Highlight.js (темная тема) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>C++ — Полиморфизм</h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+
+        <section class="card" id="polymorphism">
+            <h2>Что такое полиморфизм</h2>
+            <p><strong>Полиморфизм</strong> — это принцип ООП, который позволяет работать с объектами разных классов через единый интерфейс. Один и тот же вызов метода может выполнять разные действия в зависимости от того, к какому именно классу принадлежит объект.</p>
+            <ul>
+                <li><strong>Статический полиморфизм (во время компиляции)</strong> — перегрузка функций и операторов, шаблоны.</li>
+                <li><strong>Динамический полиморфизм (во время выполнения)</strong> — переопределение виртуальных методов (<code>virtual</code> / <code>override</code>) при работе через указатели или ссылки на базовый класс.</li>
+                <li><strong>Гибкость кода</strong> — можно добавлять новые дочерние классы, не переписывая код, который работает с базовым классом.</li>
+            </ul>
+
+            <div class="note">
+                <strong>Важно:</strong> Чтобы в C++ работал динамический полиморфизм, метод в базовом классе обязательно нужно объявить с ключевым словом <code>virtual</code>.
+            </div>
+        </section>
+
+        <section class="card" id="keywords">
+            <h2>Ключевые слова для полиморфизма</h2>
+            <p>В современном C++ для реализации и безопасности полиморфизма используются следующие ключевые слова:</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ключевое слово</th>
+                        <th>Где пишется</th>
+                        <th>Назначение</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>virtual</code></td>
+                        <td>В базовом классе</td>
+                        <td>Разрешает дочерним классам переопределять метод и включает позднее связывание.</td>
+                    </tr>
+                    <tr>
+                        <td><code>override</code></td>
+                        <td>В дочернем классе</td>
+                        <td>Подтверждает, что метод переопределяет виртуальный метод базы (защищает от опечаток).</td>
+                    </tr>
+                    <tr>
+                        <td><code>= 0</code></td>
+                        <td>В базовом классе</td>
+                        <td>Делает метод чисто виртуальным, а сам класс — абстрактным (нельзя создать его объект).</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card" id="example-polymorphism">
+            <h2>1. Создание базового и дочерних классов</h2>
+            <p>Продолжим пример с животными. Объявим виртуальный метод <code>speak()</code> в базовом классе <code>Animal</code> и переопределим его в классах <code>Dog</code> и <code>Cat</code>.</p>
+            
+            <pre><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+// Базовый класс
+class Animal {
+public:
+    // Виртуальный метод (будет переопределяться)
+    virtual void speak() {
+        cout &lt;&lt; "Животное издаёт звук." &lt;&lt; endl;
+    }
+
+    // Виртуальный деструктор (хорошая практика для базовых классов)
+    virtual ~Animal() {}
+};
+
+// Дочерний класс Dog
+class Dog : public Animal {
+public:
+    void speak() override {
+        cout &lt;&lt; "Собака лает: Гав-гав!" &lt;&lt; endl;
+    }
+};
+
+// Дочерний класс Cat
+class Cat : public Animal {
+public:
+    void speak() override {
+        cout &lt;&lt; "Кошка мяукает: Мяу!" &lt;&lt; endl;
+    }
+};</code></pre>
+
+            <div class="teacher">
+                <strong>Обратите внимание:</strong> Если в классе есть хотя бы один виртуальный метод, обязательно добавляйте виртуальный деструктор <code>virtual ~Animal() {}</code>. Это гарантирует правильное освобождение памяти при удалении дочернего объекта через указатель на базовый класс.
+            </div>
+        </section>
+
+        <section class="card" id="use-polymorphism">
+            <h2>2. Использование полиморфизма в main()</h2>
+            <p>Создадим массив указателей на базовый класс <code>Animal*</code>, но поместим в него объекты <code>Dog</code> и <code>Cat</code>. При вызове <code>speak()</code> программа сама определит нужную реализацию.</p>
+            
+            <pre><code class="language-cpp">int main() {
+    // Создаём объекты разных дочерних классов
+    Dog dog;
+    Cat cat;
+
+    // Массив указателей на базовый класс
+    Animal* animals[] = { &amp;dog, &amp;cat };
+
+    // Единый цикл вызывает РАЗНЫЕ реализации метода speak()
+    for (Animal* a : animals) {
+        a-&gt;speak();
+    }
+    // Выведет:
+    // Собака лает: Гав-гав!
+    // Кошка мяукает: Мяу!
+
+    return 0;
+}</code></pre>
+        </section>
+
+    </main>
+
+    <!-- Подключение скрипта Highlight.js и инициализация -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>

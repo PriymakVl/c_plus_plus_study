@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Инкапсуляция</title>
+    <link rel="stylesheet" href="../../css/theory.css">
+    
+    <!-- Подключение стилей Highlight.js (темная тема) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>C++ — Инкапсуляция</h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+
+        <section class="card" id="encapsulation">
+            <h2>Что такое инкапсуляция</h2>
+            <p><strong>Инкапсуляция</strong> — это один из ключевых принципов ООП, который заключается в объединении данных и методов для работы с ними в одном классе, а также в сокрытии внутреннего состояния объекта от прямого внешнего вмешательства.</p>
+            <ul>
+                <li><strong>Защита данных</strong> — поля объявляются как <code>private</code>, чтобы их нельзя было случайно испортить напрямую извне.</li>
+                <li><strong>Контролируемый доступ</strong> — работа со скрытыми данными происходит через публичные методы: геттеры (чтение) и сеттеры (запись с проверкой).</li>
+                <li><strong>Упрощение использования</strong> — пользователю класса не нужно знать, как именно реализованы методы внутри, достаточно знать его открытый интерфейс.</li>
+            </ul>
+
+            <div class="note">
+                <strong>Совет:</strong> В C++ старайтесь всегда делать поля класса приватными (<code>private</code>), а доступ к ним предоставлять только через проверенные публичные (<code>public</code>) методы.
+            </div>
+        </section>
+
+        <section class="card" id="access-modifiers">
+            <h2>Модификаторы доступа</h2>
+            <p>Для реализации инкапсуляции в C++ используются три модификатора доступа:</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Модификатор</th>
+                        <th>Доступ внутри класса</th>
+                        <th>Доступ извне</th>
+                        <th>Назначение</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>private</code></td>
+                        <td>Да</td>
+                        <td>Нет</td>
+                        <td>Скрытые данные и вспомогательные методы (по умолчанию в <code>class</code>).</td>
+                    </tr>
+                    <tr>
+                        <td><code>protected</code></td>
+                        <td>Да</td>
+                        <td>Нет (но доступно наследникам)</td>
+                        <td>Данные, предназначенные для использования в дочерних классах.</td>
+                    </tr>
+                    <tr>
+                        <td><code>public</code></td>
+                        <td>Да</td>
+                        <td>Да</td>
+                        <td>Открытый интерфейс для взаимодействия с объектом.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card" id="example-class">
+            <h2>1. Пример класса с инкапсуляцией</h2>
+            <p>Представим банковский счёт. Баланс нельзя изменять напрямую (иначе кто угодно смог бы записать туда отрицательное число), поэтому мы скрываем поле <code>balance</code> и добавляем безопасные методы.</p>
+            
+            <pre><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+class BankAccount {
+private:
+    // Скрытое поле: прямой доступ снаружи запрещён
+    double balance;
+
+public:
+    // Конструктор для начальной инициализации баланса
+    BankAccount(double initialBalance) {
+        if (initialBalance &gt;= 0) {
+            balance = initialBalance;
+        } else {
+            balance = 0;
+        }
+    }
+
+    // Метод для пополнения (сеттер с проверкой)
+    void deposit(double amount) {
+        if (amount &gt; 0) {
+            balance += amount;
+            cout &lt;&lt; "Пополнение на " &lt;&lt; amount &lt;&lt; ". Новый баланс: " &lt;&lt; balance &lt;&lt; endl;
+        } else {
+            cout &lt;&lt; "Ошибка: сумма пополнения должна быть положительной!" &lt;&lt; endl;
+        }
+    }
+
+    // Метод для снятия средств с проверкой остатка
+    void withdraw(double amount) {
+        if (amount &gt; 0 &amp;&amp; amount &lt;= balance) {
+            balance -= amount;
+            cout &lt;&lt; "Снятие " &lt;&lt; amount &lt;&lt; ". Остаток: " &lt;&lt; balance &lt;&lt; endl;
+        } else {
+            cout &lt;&lt; "Ошибка: недостаточно средств или неверная сумма!" &lt;&lt; endl;
+        }
+    }
+
+    // Геттер: возвращает текущее значение баланса (только для чтения)
+    double getBalance() const {
+        return balance;
+    }
+};</code></pre>
+
+            <div class="teacher">
+                <strong>Обратите внимание:</strong> Ключевое слово <code>const</code> после названия метода <code>getBalance()</code> гарантирует, что этот метод не изменит состояние объекта.
+            </div>
+        </section>
+
+        <section class="card" id="use-example">
+            <h2>2. Использование класса в main()</h2>
+            <p>Теперь попробуем поработать с объектом класса <code>BankAccount</code>. Обратиться напрямую к <code>balance</code> компилятор не позволит.</p>
+            
+            <pre><code class="language-cpp">int main() {
+    BankAccount myAccount(1000.0);
+
+    // myAccount.balance = -500; // ОШИБКА КОМПИЛЯЦИИ! Поле private недоступно.
+
+    // Взаимодействуем только через публичные методы:
+    myAccount.deposit(500.0);     // Пополнение на 500. Новый баланс: 1500
+    myAccount.withdraw(2000.0);   // Ошибка: недостаточно средств или неверная сумма!
+    myAccount.withdraw(300.0);    // Снятие 300. Остаток: 1200
+
+    cout &lt;&lt; "Итоговый баланс: " &lt;&lt; myAccount.getBalance() &lt;&lt; endl;
+
+    return 0;
+}</code></pre>
+        </section>
+
+    </main>
+
+    <!-- Подключение скрипта Highlight.js и инициализация -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>

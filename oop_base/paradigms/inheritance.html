@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Наследование</title>
+    <link rel="stylesheet" href="../../css/theory.css">
+    
+    <!-- Подключение стилей Highlight.js (темная тема) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>C++ — Наследование</h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+
+        <section class="card" id="inheritance">
+            <h2>Что такое наследование</h2>
+            <p><strong>Наследование</strong> — это механизм ООП, который позволяет создавать новый класс на основе уже существующего. Новый класс перенимает поля и методы родительского класса, а также может добавлять свои собственные или изменять унаследованные.</p>
+            <ul>
+                <li><strong>Базовый (родительский) класс</strong> — исходный класс, от которого наследуются свойства.</li>
+                <li><strong>Производный (дочерний) класс</strong> — новый класс, который расширяет функциональность базового.</li>
+                <li><strong>Отношение «является» (is-a)</strong> — наследование используют, когда дочерний объект является частным случаем родительского (например, <code>Dog</code> является <code>Animal</code>).</li>
+            </ul>
+
+            <div class="note">
+                <strong>Зачем это нужно:</strong> Наследование позволяет избежать дублирования кода. Общую логику выносят в базовый класс, а в дочерних описывают только отличия.
+            </div>
+        </section>
+
+        <section class="card" id="syntax">
+            <h2>Синтаксис и типы наследования</h2>
+            <p>Чтобы унаследовать один класс от другого, после имени производного класса ставится двоеточие <code>:</code>, модификатор доступа и имя базового класса.</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Тип наследования</th>
+                        <th><code>public</code> в базе</th>
+                        <th><code>protected</code> в базе</th>
+                        <th><code>private</code> в базе</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>public</code> (чаще всего)</td>
+                        <td>Остаётся <code>public</code></td>
+                        <td>Остаётся <code>protected</code></td>
+                        <td>Недоступно</td>
+                    </tr>
+                    <tr>
+                        <td><code>protected</code></td>
+                        <td>Становится <code>protected</code></td>
+                        <td>Остаётся <code>protected</code></td>
+                        <td>Недоступно</td>
+                    </tr>
+                    <tr>
+                        <td><code>private</code></td>
+                        <td>Становится <code>private</code></td>
+                        <td>Становится <code>private</code></td>
+                        <td>Недоступно</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card" id="example-inheritance">
+            <h2>1. Создание базового и дочернего классов</h2>
+            <p>Создадим базовый класс <code>Animal</code> и дочерний класс <code>Dog</code>, который унаследует имя и метод <code>eat()</code>, но добавит собственный метод <code>bark()</code>.</p>
+            
+            <pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+// Базовый (родительский) класс
+class Animal {
+protected:
+    // Доступно внутри Animal и в классах-наследниках
+    string name;
+
+public:
+    Animal(string n) : name(n) {}
+
+    void eat() {
+        cout &lt;&lt; name &lt;&lt; " ест." &lt;&lt; endl;
+    }
+};
+
+// Производный (дочерний) класс
+class Dog : public Animal {
+public:
+    // Вызываем конструктор базового класса Animal(n)
+    Dog(string n) : Animal(n) {}
+
+    // Новый метод, которого нет у Animal
+    void bark() {
+        cout &lt;&lt; name &lt;&lt; " лает: Гав-гав!" &lt;&lt; endl;
+    }
+};</code></pre>
+
+            <div class="teacher">
+                <strong>Обратите внимание:</strong> Конструкторы не наследуются напрямую, поэтому в списке инициализации конструктора <code>Dog(string n) : Animal(n)</code> мы явно вызываем конструктор базового класса.
+            </div>
+        </section>
+
+        <section class="card" id="use-inheritance">
+            <h2>2. Использование наследования в main()</h2>
+            <p>Объект дочернего класса <code>Dog</code> может использовать как свои методы, так и методы, унаследованные от <code>Animal</code>.</p>
+            
+            <pre><code class="language-cpp">int main() {
+    // Создаём объект дочернего класса
+    Dog myDog("Бобик");
+
+    // Вызов унаследованного метода из класса Animal
+    myDog.eat();  // Выведет: Бобик ест.
+
+    // Вызов собственного метода класса Dog
+    myDog.bark(); // Выведет: Бобик лает: Гав-гав!
+
+    return 0;
+}</code></pre>
+        </section>
+
+    </main>
+
+    <!-- Подключение скрипта Highlight.js и инициализация -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>
