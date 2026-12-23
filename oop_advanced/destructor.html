@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Деструкторы в классах</title>
+    <link rel="stylesheet" href="../css/theory.css">
+    
+    <!-- Подключение стилей Highlight.js (темная тема) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>C++ — Деструкторы в классах</h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+
+        <section class="card" id="what-is-destructor">
+            <h2>Что такое деструктор</h2>
+            <p><strong>Деструктор</strong> — это специальный метод класса, который автоматически вызывается при уничтожении объекта (выходе из области видимости или вызове <code>delete</code>). Его главная задача — корректное освобождение ресурсов, которые объект занял во время работы: динамической памяти, открытых файлов, сетевых соединений.</p>
+            <ul>
+                <li><strong>Имя деструктора</strong> всегда совпадает с именем класса, но начинается со знака тильда <code>~</code> (например, <code>~Student()</code>).</li>
+                <li><strong>Параметры и возвращаемое значение</strong> отсутствуют — нельзя передавать аргументы и указывать тип (даже <code>void</code>).</li>
+                <li><strong>Перегрузка</strong> не поддерживается — у класса может быть только один деструктор.</li>
+                <li><strong>Модификатор доступа</strong> обычно <code>public</code>, чтобы объекты можно было корректно удалять извне класса.</li>
+            </ul>
+        </section>
+
+        <section class="card" id="basic-destructor">
+            <h2>1. Базовый пример и порядок вызова</h2>
+            <p>Если в классе не объявлен деструктор, компилятор создаёт его автоматически (он просто уничтожает поля объекта). Объекты на стеке уничтожаются в <strong>обратном порядке</strong> относительно их создания (принцип стека — LIFO: последний создан, первый уничтожен).</p>
+            
+            <pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+class Student {
+private:
+    string name;
+
+public:
+    // Конструктор
+    Student(string studentName) : name(studentName) {
+        cout &lt;&lt; "Создан студент: " &lt;&lt; name &lt;&lt; endl;
+    }
+
+    // Деструктор
+    ~Student() {
+        cout &lt;&lt; "Удалён студент: " &lt;&lt; name &lt;&lt; endl;
+    }
+};
+
+int main() {
+    Student s1("Алексей");
+    Student s2("Мария");
+
+    cout &lt;&lt; "Конец функции main..." &lt;&lt; endl;
+    // Сначала вызовется деструктор для s2 (Мария), затем для s1 (Алексей)
+    return 0;
+}</code></pre>
+        </section>
+
+        <section class="card" id="dynamic-memory">
+            <h2>2. Освобождение динамической памяти</h2>
+            <p>На практике собственный деструктор обязателен, когда класс вручную выделяет ресурсы в куче с помощью оператора <code>new</code> или <code>new[]</code>. Без деструктора при уничтожении объекта адрес выделенной памяти потеряется, что приведёт к <strong>утечке памяти</strong>.</p>
+            
+            <pre><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+class IntArray {
+private:
+    int* data;
+    int size;
+
+public:
+    // Конструктор выделяет динамическую память
+    IntArray(int s) : size(s) {
+        data = new int[size];
+        cout &lt;&lt; "Выделена память на " &lt;&lt; size &lt;&lt; " элементов" &lt;&lt; endl;
+    }
+
+    // Деструктор освобождает выделенную память
+    ~IntArray() {
+        delete[] data;
+        cout &lt;&lt; "Память успешно освобождена" &lt;&lt; endl;
+    }
+};
+
+int main() {
+    {
+        IntArray arr(5); // Память выделяется
+        // ... работа с массивом ...
+    } // Здесь arr выходит из области видимости, автоматически вызывается ~IntArray()
+
+    return 0;
+}</code></pre>
+
+            <div class="note">
+                <strong>Важно:</strong> Если память выделялась через <code>new[]</code> (массив), освобождать её в деструкторе нужно именно через <code>delete[]</code>, а не обычный <code>delete</code>.
+            </div>
+        </section>
+
+        <section class="card" id="virtual-destructor">
+            <h2>3. Виртуальный деструктор при наследовании</h2>
+            <p>Если вы работаете с наследованием и удаляете объект производного класса через указатель на базовый класс (<code>Base* ptr = new Derived(); delete ptr;</code>), деструктор базового класса <strong>обязательно</strong> должен быть виртуальным. В противном случае вызовется только деструктор базового класса, а ресурсы дочернего класса не освободятся.</p>
+
+            <pre><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+class Animal {
+public:
+    // Виртуальный деструктор гарантирует вызов ~Dog() при удалении через Animal*
+    virtual ~Animal() = default;
+
+    virtual void makeSound() const {
+        cout &lt;&lt; "Звук животного" &lt;&lt; endl;
+    }
+};
+
+class Dog : public Animal {
+public:
+    void makeSound() const override {
+        cout &lt;&lt; "Гав!" &lt;&lt; endl;
+    }
+
+    ~Dog() {
+        cout &lt;&lt; "Деструктор Dog" &lt;&lt; endl;
+    }
+};
+
+int main() {
+    Animal* pet = new Dog();
+    pet-&gt;makeSound();
+    delete pet; // Вызовется ~Dog(), затем ~Animal()
+    return 0;
+}</code></pre>
+
+            <div class="teacher">
+                <strong>На заметку:</strong> Если объекты создаются напрямую на стеке (например, <code>Dog d;</code>) и не удаляются через указатель на базовый класс, писать <code>virtual ~Animal() = default;</code> не требуется.
+            </div>
+        </section>
+
+        <section class="card" id="summary-table">
+            <h2>Сравнение конструктора и деструктора</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Характеристика</th>
+                        <th>Конструктор</th>
+                        <th>Деструктор</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Имя</td>
+                        <td><code>ClassName</code></td>
+                        <td><code>~ClassName</code></td>
+                    </tr>
+                    <tr>
+                        <td>Когда вызывается</td>
+                        <td>При создании объекта</td>
+                        <td>При уничтожении объекта (выход из области видимости или <code>delete</code>)</td>
+                    </tr>
+                    <tr>
+                        <td>Параметры</td>
+                        <td>Может принимать параметры</td>
+                        <td>Всегда без параметров</td>
+                    </tr>
+                    <tr>
+                        <td>Перегрузка</td>
+                        <td>Поддерживается (может быть несколько)</td>
+                        <td>Не поддерживается (только один в классе)</td>
+                    </tr>
+                    <tr>
+                        <td>Порядок вызова</td>
+                        <td>В порядке объявления объектов</td>
+                        <td>В обратном порядке (LIFO)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+
+    <!-- Подключение скрипта Highlight.js и инициализация -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>
