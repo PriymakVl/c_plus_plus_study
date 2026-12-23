@@ -127,17 +127,15 @@ int main() {
             id: "task4",
             title: "Задача 4. Полиморфизм и виртуальные функции",
             conditions: [
-                "Создайте базовый класс <code>Animal</code> с чисто виртуальным методом <code>makeSound()</code> (<code>= 0</code>) и виртуальным деструктором.",
+                "Создайте базовый класс <code>Animal</code> с чисто виртуальным методом <code>makeSound()</code> (<code>= 0</code>).",
                 "Создайте два производных класса: <code>Dog</code> и <code>Cat</code>, переопределив в каждом метод <code>makeSound()</code> с ключевым словом <code>override</code>.",
-                "В <code>main()</code> создайте <code>std::vector</code> указателей <code>Animal*</code>, поместите туда объекты <code>Dog</code> и <code>Cat</code>, вызовите <code>makeSound()</code> в цикле и корректно освободите память."
+                "В <code>main()</code> создайте объекты <code>Dog</code> и <code>Cat</code> и вызовите для каждого из них метод <code>makeSound()</code>."
             ],
             solution: `#include <iostream>
-#include <vector>
 
 class Animal {
 public:
     virtual void makeSound() const = 0;
-    virtual ~Animal() = default;
 };
 
 class Dog : public Animal {
@@ -155,17 +153,11 @@ public:
 };
 
 int main() {
-    std::vector<Animal*> zoo;
-    zoo.push_back(new Dog());
-    zoo.push_back(new Cat());
+    Dog dog;
+    Cat cat;
 
-    for (const Animal* animal : zoo) {
-        animal->makeSound();
-    }
-
-    for (Animal* animal : zoo) {
-        delete animal;
-    }
+    dog.makeSound();
+    cat.makeSound();
 
     return 0;
 }`
