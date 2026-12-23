@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Статические поля и методы</title>
+    <link rel="stylesheet" href="../css/theory.css">
+    
+    <!-- Подключение стилей Highlight.js (темная тема) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>C++ — Статические поля и методы</h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+
+        <section class="card" id="static-intro">
+            <h2>Что такое <code>static</code> в классе</h2>
+            <p>Ключевое слово <strong><code>static</code></strong> указывает, что поле или метод принадлежит <strong>самому классу</strong>, а не конкретному объекту.</p>
+            <ul>
+                <li><strong>Статическое поле</strong> — одна общая переменная для всех объектов класса. Если её изменить через один объект, новое значение увидят все остальные.</li>
+                <li><strong>Статический метод</strong> — функция класса, которую можно вызывать без создания объекта (через <code>ИмяКласса::метод()</code>).</li>
+                <li><strong>Ограничение</strong> — у статического метода нет указателя <code>this</code>, поэтому он может обращаться только к статическим полям и другим статическим методам класса.</li>
+            </ul>
+        </section>
+
+        <section class="card" id="static-fields">
+            <h2>1. Объявление и инициализация статических полей</h2>
+            <p>Обычное статическое поле объявляется внутри класса, а инициализируется <strong>вне его</strong> с помощью оператора разрешения области видимости <code>::</code> (в C++17 и новее можно использовать <code>inline static</code> прямо внутри класса).</p>
+            
+            <pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+class Student {
+private:
+    static int count; // Объявление приватного статического поля
+
+public:
+    string name;
+
+    // Конструктор: увеличивает общий счетчик при создании объекта
+    Student(string n) : name(n) {
+        count++;
+    }
+
+    // Статический метод для получения значения приватного статического поля
+    static int getCount() {
+        return count;
+    }
+
+    // Обычный метод (имеет доступ и к обычным, и к статическим полям)
+    void printInfo() {
+        cout &lt;&lt; "Студент: " &lt;&lt; name &lt;&lt; " (всего в группе: " &lt;&lt; count &lt;&lt; ")" &lt;&lt; endl;
+    }
+};
+
+// Обязательная инициализация статического поля вне класса
+int Student::count = 0;</code></pre>
+
+            <div class="note">
+                <strong>Важно:</strong> Вне класса при инициализации статического поля ключевое слово <code>static</code> повторно <strong>не пишется</strong> — указывается только тип, имя класса, <code>::</code> и имя поля.
+            </div>
+        </section>
+
+        <section class="card" id="use-static">
+            <h2>2. Использование статических методов</h2>
+            <p>Обращаться к статическим членам принято через имя класса и оператор <code>::</code>. Так сразу видно, что данные или действие относятся ко всему классу целиком, а не к одному объекту.</p>
+            
+            <pre><code class="language-cpp">int main() {
+    // Вызов статического метода ещё до создания объектов
+    cout &lt;&lt; "Студентов до создания: " &lt;&lt; Student::getCount() &lt;&lt; endl; // Выведет: 0
+
+    // Создание объектов
+    Student s1("Алексей");
+    Student s2("Мария");
+
+    s1.printInfo(); // Выведет: Студент: Алексей (всего в группе: 2)
+    s2.printInfo(); // Выведет: Студент: Мария (всего в группе: 2)
+
+    // Вызов статического метода через имя класса
+    cout &lt;&lt; "Всего создано: " &lt;&lt; Student::getCount() &lt;&lt; endl; // Выведет: 2
+
+    return 0;
+}</code></pre>
+
+            <div class="note">
+                <strong>Совет:</strong> В C++17 и выше вместо отдельной строки <code>int Student::count = 0;</code> вне класса можно написать <code>inline static int count = 0;</code> прямо внутри тела класса.
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Подключение скрипта Highlight.js и инициализация -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>
