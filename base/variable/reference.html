@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="uk">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Посилання (&amp;)</title>
+    <link rel="stylesheet" href="../../css/theory.css">
+
+    <!-- Підключення стилів Highlight.js (темна тема) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>Посилання (References) у C++</h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="card" id="reference">
+            <h2>1. Що таке посилання (<code>&amp;</code>)</h2>
+            <p><b>Посилання (reference)</b> — це інше ім'я (псевдонім) для вже існуючої змінної. Воно не займає нової
+                комірки для збереження копії значення, а просто вказує на ту саму змінну. Щоб створити посилання, після
+                типу даних ставиться символ <code>&amp;</code>.</p>
+
+            <pre><code class="language-cpp">int age = 15;
+int&amp; ref = age;   // ref — це інше ім'я змінної age
+
+ref = 16;         // Змінюємо значення через посилання
+
+cout &lt;&lt; age &lt;&lt; endl; // Виведе: 16
+cout &lt;&lt; ref &lt;&lt; endl; // Виведе: 16</code></pre>
+
+            <div class="teacher"><b>Пояснення:</b> Не плутайте два використання символу <code>&amp;</code>:
+                <ul>
+                    <li>У <b>оголошенні типу</b> (<code>int&amp; ref = age;</code>) це означає <b>посилання</b>.</li>
+                    <li>У <b>виразі</b> (<code>int* ptr = &amp;age;</code>) це оператор <b>взяття адреси</b> змінної.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="card" id="rules">
+            <h2>2. Важливі правила роботи з посиланнями</h2>
+            <ul>
+                <li>Посилання <b>обов'язково</b> потрібно ініціалізувати одразу при створенні (не можна написати просто
+                    <code>int&amp; ref;</code>).</li>
+                <li>Посилання <b>не можна переприв'язати</b> до іншої змінної після створення.</li>
+                <li>Посилання найчастіше використовують як параметри функцій, щоб змінювати оригінальну змінну або не
+                    копіювати великі дані.</li>
+            </ul>
+
+            <pre><code class="language-cpp">void addOne(int&amp; n) {
+    n = n + 1;
+}
+
+int score = 10;
+addOne(score);
+cout &lt;&lt; score; // Виведе: 11</code></pre>
+
+            <div class="note"><b>Важливо:</b> Якщо функція не повинна змінювати передану змінну, але ви хочете уникнути
+                копіювання (наприклад, для <code>string</code>), використовуйте константне посилання:
+                <code>const string&amp; text</code>.</div>
+        </section>
+
+        <section class="card" id="comparison">
+            <h2>3. Посилання чи вказівник?</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ознака</th>
+                        <th>Посилання (<code>&amp;</code>)</th>
+                        <th>Вказівник (<code>*</code>)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Ініціалізація</td>
+                        <td>Обов'язково одразу при створенні</td>
+                        <td>Можна створити без значення або з <code>nullptr</code></td>
+                    </tr>
+                    <tr>
+                        <td>Переприв'язка</td>
+                        <td>Неможлива (назавжди пов'язане з однією змінною)</td>
+                        <td>Можна направити на іншу змінну</td>
+                    </tr>
+                    <tr>
+                        <td>Звернення до значення</td>
+                        <td>Пряме: <code>ref</code></td>
+                        <td>Через розіменування: <code>*ptr</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <!-- Підключення скрипту Highlight.js та ініціалізація -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="uk">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>C++ — Вказівники (Pointers)</title>
+    <link rel="stylesheet" href="../../css/theory.css">
+
+    <!-- Підключення стилів Highlight.js (темна тема) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap hero">
+            <h1>Вказівники (Pointers) у C++</h1>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="card" id="pointer">
+            <h2>1. Що таке вказівник (pointer)</h2>
+            <p><b>Вказівник (pointer)</b> — це особлива змінна, яка зберігає не саме значення, а <b>адресу в пам'яті</b>
+                іншої змінної. Щоб оголосити вказівник, після типу даних ставиться символ <code>*</code>.</p>
+
+            <pre><code class="language-cpp">int age = 15;       // Звичайна змінна
+int* ptr = &amp;age;    // Вказівник, що зберігає адресу змінної age
+
+cout &lt;&lt; age &lt;&lt; endl;   // Виведе значення: 15
+cout &lt;&lt; ptr &lt;&lt; endl;   // Виведе адресу в пам'яті (наприклад, 0x61ff08)
+cout &lt;&lt; *ptr &lt;&lt; endl;  // Виведе значення за адресою: 15</code></pre>
+
+            <div class="teacher"><b>Пояснення:</b> Запам'ятайте два головні оператори:
+                <ul>
+                    <li><code>&amp;</code> (амперсанд) — <b>взяття адреси</b> змінної в пам'яті.</li>
+                    <li><code>*</code> (зірочка) — <b>розіменування</b> (доступ до значення, яке лежить за цією адресою).</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="card" id="operations">
+            <h2>2. Зміна значення через вказівник</h2>
+            <p>Оскільки вказівник посилається безпосередньо на комірку пам'яті, через нього можна змінити значення
+                оригінальної змінної:</p>
+
+            <pre><code class="language-cpp">int score = 10;
+int* pScore = &amp;score;
+
+*pScore = 25; // Змінюємо значення за адресою
+
+cout &lt;&lt; score; // Виведе: 25</code></pre>
+
+            <div class="note"><b>Важливо:</b> Тип вказівника має збігатися з типом змінної, на яку він вказує
+                (<code>int*</code> для <code>int</code>, <code>double*</code> для <code>double</code>). Якщо вказівник
+                поки нікуди не вказує, ініціалізуйте його значенням <code>nullptr</code>.</div>
+        </section>
+
+        <section class="card" id="summary">
+            <h2>3. Короткий довідник</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Запис</th>
+                        <th>Що означає</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>int* ptr;</code></td>
+                        <td>Оголошення вказівника на ціле число</td>
+                    </tr>
+                    <tr>
+                        <td><code>ptr = &amp;x;</code></td>
+                        <td>Записати у вказівник адресу змінної <code>x</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>*ptr</code></td>
+                        <td>Отримати або змінити значення за адресою в <code>ptr</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>int* ptr = nullptr;</code></td>
+                        <td>Порожній (нульовий) вказівник, безпечна ініціалізація</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <!-- Підключення скрипту Highlight.js та ініціалізація -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+
+</html>
