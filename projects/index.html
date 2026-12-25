@@ -1,42 +1,69 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../css/bootstrap.min.css">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../css/bootstrap.min.css" />
     <title>C++ — Проекты</title>
-</head>
-<body>
+  </head>
+  <body>
     <div class="container">
-        <h1 class="text-center my-4">C++ — Проекты</h1>
-        <div class="row">
-            <table class="table table-striped table-bordered table-hover">
-                <thead class="thead-dark">
-                    <tr>
-                        <th class="text-center">#</th>
-                        <th class="text-center">Name</th>
-                        <th class="text-center">Remark</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td class="text-center">1</td>
-                        <td>
-                            <a href="password_generator.html">Генератор паролей — C++</a>
-                        </td>
-                        <td>Консольная утилита, которая запрашивает длину и набор символов (буквы, цифры, спецсимволы) и генерирует случайную строку с помощью библиотеки <code>&lt;random&gt;</code></td>
-                    </tr>
-                    <tr>
-                        <td class="text-center">2</td>
-                        <td>
-                            <a href="password_generator_class.html">Генератор паролей (Классы и ООП) — C++</a>
-                        </td>
-                        <td>Реализация консольной утилиты генерации паролей с использованием библиотеки <code>&lt;random&gt;</code>, разделённой на класс <code>PasswordGenerator</code> (<code>PasswordGenerator.h</code>, <code>PasswordGenerator.cpp</code>) и точку входа (<code>main.cpp</code>)</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+      <h1 class="text-center my-4">C++ — Проекты</h1>
+      <div class="row">
+        <table class="table table-striped table-bordered table-hover">
+          <thead class="thead-dark">
+            <tr>
+              <th class="text-center">#</th>
+              <th class="text-center">Name</th>
+              <th class="text-center">Remark</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-center">1</td>
+              <td>
+                <a href="password_generator.html">Генератор паролей — C++</a>
+              </td>
+              <td>
+                Консольная утилита, которая запрашивает длину и набор символов
+                (буквы, цифры, спецсимволы) и генерирует случайную строку с
+                помощью библиотеки <code>&lt;random&gt;</code>
+              </td>
+            </tr>
+            <tr>
+              <td class="text-center">2</td>
+              <td>
+                <a href="password_generator_class.html"
+                  >Генератор паролей (Классы и ООП) — C++</a
+                >
+              </td>
+              <td>
+                Реализация консольной утилиты генерации паролей с использованием
+                библиотеки <code>&lt;random&gt;</code>, разделённой на класс
+                <code>PasswordGenerator</code>
+                (<code>PasswordGenerator.h</code>,
+                <code>PasswordGenerator.cpp</code>) и точку входа
+                (<code>main.cpp</code>)
+              </td>
+            </tr>
+            <tr>
+              <td class="text-center">3</td>
+              <td>
+                <a href="guess_number.html">Игра «Угадай число» — C++</a>
+              </td>
+              <td>
+                Консольная игра, в которой программа загадывает случайное число
+                от 0 до 99 с помощью функции
+                <code>rand()</code> (<code>&lt;cstdlib&gt;</code>,
+                <code>&lt;ctime&gt;</code>), а пользователь пытается его угадать
+                с подсказками «больше/меньше» и подсчётом попыток
+                (<code>main.cpp</code>)
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
-</body>
+  </body>
 </html>
