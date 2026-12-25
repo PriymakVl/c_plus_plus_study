@@ -164,12 +164,11 @@ int main() {
         },
         {
             id: "task5",
-            title: "Задача 5. Статические члены класса и перегрузка операторов",
+            title: "Задача 5. Статические поля и методы",
             conditions: [
                 "Создайте класс <code>Point</code> с полями <code>x</code> и <code>y</code> (<code>double</code>) и статическим полем <code>objectCount</code>, подсчитывающим количество созданных объектов.",
-                "Реализуйте конструктор и деструктор, обновляющие <code>objectCount</code>, а также статический метод <code>getCount()</code>.",
-                "Перегрузите оператор сложения <code>operator+</code>, чтобы две точки можно было складывать по координатам (<code>p1 + p2</code>).",
-                "В <code>main()</code> создайте несколько точек, сложите две из них и выведите координаты результата и общее число активных объектов."
+                "Реализуйте конструктор, увеличивающий <code>objectCount</code>, а также статический метод <code>getCount()</code>, возвращающий текущее значение счётчика.",
+                "В <code>main()</code> создайте несколько точек, выведите их координаты и общее число созданных объектов с помощью <code>Point::getCount()</code>."
             ],
             solution: `#include <iostream>
 
@@ -182,18 +181,6 @@ private:
 public:
     Point(double xVal = 0.0, double yVal = 0.0) : x(xVal), y(yVal) {
         ++objectCount;
-    }
-
-    Point(const Point& other) : x(other.x), y(other.y) {
-        ++objectCount;
-    }
-
-    ~Point() {
-        --objectCount;
-    }
-
-    Point operator+(const Point& other) const {
-        return Point(x + other.x, y + other.y);
     }
 
     void print() const {
@@ -210,11 +197,12 @@ int Point::objectCount = 0;
 int main() {
     Point p1(2.5, 4.0);
     Point p2(1.5, -1.0);
-    Point p3 = p1 + p2;
 
-    std::cout << "Результат сложения: ";
-    p3.print();
-    std::cout << "Всего активных объектов Point: " << Point::getCount() << std::endl;
+    std::cout << "Точка 1: ";
+    p1.print();
+    std::cout << "Точка 2: ";
+    p2.print();
+    std::cout << "Всего создано объектов Point: " << Point::getCount() << std::endl;
 
     return 0;
 }`
